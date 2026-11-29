@@ -32,6 +32,7 @@ python wms_engine.py job.json result.json
 
 - Loss and Transform method selection, and reach routing, are still set by hand in WMS (the method choice is not stored in the project files).
 - Only storm distributions already in the project's curve library are supported.
+- `SKILL.md` also mentions `wms_write_tcdata_from_tre.py` and `wms_compute_gage_weights.py`, which are not in this repository yet. `wms-model-setup/wms_engine.py` covers the same steps (SCS lag from the `.map` slope and Thiessen gage weights).
 - Verified on real WMS 11.3 projects; always open the result in WMS and check a basin's Compute Lag Time and HEC Gage Weights before using it.
 
 Use at your own risk; keep a copy of your original project.
