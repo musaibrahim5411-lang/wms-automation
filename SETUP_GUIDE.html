@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>WMS Model Setup – Install &amp; Setup Guide</title>
+<style>
+  :root { --ink:#111; --mute:#555; --line:#d6d6d6; --soft:#f4f4f4; }
+  * { box-sizing:border-box; }
+  body { margin:0; font:16px/1.6 "Segoe UI", system-ui, -apple-system, Arial, sans-serif; color:var(--ink); background:#fff; }
+  .wrap { max-width:860px; margin:0 auto; padding:48px 24px 80px; }
+  header { border-bottom:3px solid var(--ink); padding-bottom:20px; margin-bottom:32px; }
+  h1 { font-size:34px; line-height:1.15; margin:0 0 8px; letter-spacing:-.5px; }
+  .sub { color:var(--mute); margin:0; }
+  h2 { font-size:22px; margin:48px 0 14px; padding-top:10px; border-top:1px solid var(--line); }
+  h2 span { display:inline-block; min-width:34px; height:34px; line-height:34px; text-align:center; background:var(--ink); color:#fff; border-radius:50%; font-size:16px; margin-right:10px; }
+  h3 { font-size:17px; margin:26px 0 8px; }
+  ol.steps { counter-reset:s; list-style:none; padding:0; margin:0; }
+  ol.steps > li { counter-increment:s; position:relative; padding:12px 0 12px 46px; border-bottom:1px solid var(--line); }
+  ol.steps > li::before { content:counter(s); position:absolute; left:0; top:12px; width:30px; height:30px; border:2px solid var(--ink); border-radius:50%; text-align:center; line-height:26px; font-weight:700; font-size:14px; }
+  ol.steps > li b { display:block; }
+  code { font:13.5px Consolas, "Courier New", monospace; background:var(--soft); padding:1px 5px; border-radius:3px; }
+  pre { font:13.5px/1.5 Consolas, "Courier New", monospace; background:var(--ink); color:#fff; padding:14px 16px; border-radius:6px; overflow-x:auto; }
+  table { width:100%; border-collapse:collapse; margin:10px 0; font-size:15px; }
+  th, td { text-align:left; padding:9px 10px; border-bottom:1px solid var(--line); vertical-align:top; }
+  th { border-bottom:2px solid var(--ink); }
+  .note { border-left:4px solid var(--ink); background:var(--soft); padding:12px 16px; margin:16px 0; }
+  .tabs { display:flex; flex-wrap:wrap; gap:6px; margin:10px 0 4px; }
+  .tabs span { border:1.5px solid var(--ink); padding:3px 10px; border-radius:4px; font-size:13px; font-weight:600; }
+  footer { margin-top:56px; color:var(--mute); font-size:13px; border-top:1px solid var(--line); padding-top:14px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header>
+  <h1>WMS Model Setup</h1>
+  <p class="sub">Step-by-step guide: download the app, set it up, build your first final WMS model, and connect the MCP tools for working with Claude.</p>
+</header>
+
+<h2><span>1</span>What you need</h2>
+<table>
+  <tr><th>Software</th><th>Why</th></tr>
+  <tr><td>Windows 10 / 11</td><td>The app runs as a Windows desktop app.</td></tr>
+  <tr><td>Aquaveo WMS 11.x</td><td>Your project after delineation (<code>.wms</code>, <code>.map</code>, <code>.tre</code>, <code>.sto</code>).</td></tr>
+  <tr><td>ArcGIS Pro 3.x</td><td>Its Python (<code>arcgispro-py3</code>) runs the processing engine and the CN zonal statistics.</td></tr>
+  <tr><td>Claude desktop app</td><td>To open and install the app, and to chat with Claude using the MCP tools.</td></tr>
+  <tr><td>Your inputs</td><td>Rain gage shapefile (point layer with a rainfall depth field), and either CN values already in WMS or a CN raster.</td></tr>
+</table>
+
+<h2><span>2</span>Download &amp; install the app</h2>
+<ol class="steps">
+  <li><b>Open the app link</b>Open the WMS Model Setup link from the post in the Claude desktop app (sign in to Claude first).</li>
+  <li><b>Install it as a Windows app</b>Use the install option on the app page. It is added to your Start menu and system tray like normal software.</li>
+  <li><b>Allow file access</b>When asked, allow access to files on your PC. The app needs it to read your WMS project and write the final model.</li>
+  <li><b>Check Python is found</b>The app looks for ArcGIS Pro's Python automatically in the usual install folders. If it can't find it, enter the full path to <code>arcgispro-py3\python.exe</code> in the Python path field.</li>
+</ol>
+<div class="note"><b>Updating:</b> when a new version comes out, fully close the app from the system tray (right-click → Exit) and open it again.</div>
+
+<h2><span>3</span>Build your model, tab by tab</h2>
+<div class="tabs"><span>Project</span><span>Rain gages</span><span>Distribution</span><span>Loss &amp; Transform</span><span>CN</span><span>Lag &amp; Units</span><span>Run</span><span>Statistics</span><span>Verification</span><span>Final model</span></div>
+<ol class="steps">
+  <li><b>Project</b>Paste the path of the folder that holds your delineated WMS project. The <code>.wms</code>, <code>.map</code>, <code>.tre</code> and <code>.sto</code> files are found and loaded automatically.</li>
+  <li><b>Rain gages</b>Pick the rain gage shapefile, press <b>OK</b>, then choose the name field and the rainfall depth field from the dropdowns.</li>
+  <li><b>Distribution</b>Choose the SCS storm distribution (Type I, IA, II, III; 6 / 12 / 24 / 48 hr) from the dropdown.</li>
+  <li><b>Loss &amp; Transform</b>Choose the loss method (SCS Curve Number) and transform method (SCS Unit Hydrograph).</li>
+  <li><b>CN</b>Either keep the CN values already in WMS, or give the path of a CN raster. The app runs ArcGIS zonal statistics itself and uses the mean CN for each basin.</li>
+  <li><b>Lag &amp; Units</b>Review the SCS lag settings. The app converts everything to metric (SI) and corrects reach and flow-path lengths stored in feet.</li>
+  <li><b>Run</b>Press <b>Run</b>. Gage coverage, Thiessen weights, CN, lag time, units and the HEC-HMS switch are all done in one go. Progress is shown step by step.</li>
+  <li><b>Statistics &amp; Verification</b>Check the basin table (area, CN, lag, gage weights) and the automatic checks: lag recomputed, weights sum to 1, units consistent, file structure valid.</li>
+  <li><b>Final model</b>When the progress bar reaches 100 %, use <b>Download</b>, <b>Open in WMS</b> or <b>Show in folder</b>. The final model is saved in a new folder next to your project. Your original files are never changed.</li>
+  <li><b>Next model</b>Double-click <b>New model</b> to clear everything and start the next project.</li>
+</ol>
+
+<h2><span>4</span>Final check in WMS</h2>
+<ol class="steps">
+  <li><b>Open the final model in WMS</b>Confirm the rain gages and the drainage coverage show correctly.</li>
+  <li><b>Set Loss / Transform per basin</b>In HMS Properties, set Loss = SCS Curve Number and Transform = SCS Unit Hydrograph. This choice is not stored in the project files, so it must be set in WMS.</li>
+  <li><b>Spot-check one basin</b>Run Compute Lag Time and open HEC Gage Weights for one basin, and compare them with the Statistics tab.</li>
+  <li><b>Save and export</b>Save, then export to HEC-HMS as usual.</li>
+</ol>
+
+<h2><span>5</span>MCP tools and skill: what each one is for</h2>
+<p>The app itself needs <b>no MCP</b>: it runs locally on your PC. Set these up only if you want Claude, in chat, to work directly inside your software.</p>
+<table>
+  <tr><th>Tool</th><th>What it does</th><th>Needed?</th></tr>
+  <tr><td><b>arcgis-bridge</b> (MCP)</td><td>Lets Claude run Python / arcpy inside ArcGIS Pro: zonal statistics, rasters, layers, projections.</td><td>Yes, for ArcGIS work in chat</td></tr>
+  <tr><td><b>wms skill</b> (Claude skill)</td><td>Teaches Claude the WMS file formats and scripts: CN, lag, gages, Thiessen weights, units.</td><td>Yes, for WMS work in chat</td></tr>
+  <tr><td><b>wms-bridge</b> (MCP)</td><td>Lets Claude click through WMS dialogs (pywinauto) for steps that need the GUI.</td><td>Optional</td></tr>
+  <tr><td>Other bridges (ICM, HEC-HMS, HY-8, SewerGEMS)</td><td>Shared in my previous post. They are set up the same way as arcgis-bridge.</td><td>Optional</td></tr>
+</table>
+
+<h2><span>6</span>Set up the arcgis-bridge MCP</h2>
+<h3>A. Install Claude Desktop</h3>
+<ol class="steps">
+  <li><b>Download and install</b>Install the Claude desktop app for Windows from claude.ai/download and sign in.</li>
+</ol>
+
+<h3>B. Prepare ArcGIS Pro's Python</h3>
+<ol class="steps">
+  <li><b>Clone the environment</b>In ArcGIS Pro, open <b>Settings → Package Manager</b>. Next to the active environment, open <b>Environment Manager</b> and <b>Clone</b> <code>arcgispro-py3</code>. Name it, for example, <code>arcgispro-py3-mcp</code>. Installing into a clone keeps ArcGIS Pro itself safe.</li>
+  <li><b>Find the clone's python.exe</b>It is usually at:
+<pre>C:\Users\&lt;you&gt;\AppData\Local\ESRI\conda\envs\arcgispro-py3-mcp\python.exe</pre>
+  Write this path down. You need it in step D.</li>
+  <li><b>Install the requirements</b>Copy the <code>arcgis-bridge</code> folder somewhere permanent, for example <code>C:\MCP\arcgis-bridge</code>. Open Command Prompt and run:
+<pre>cd C:\MCP\arcgis-bridge
+"C:\Users\&lt;you&gt;\AppData\Local\ESRI\conda\envs\arcgispro-py3-mcp\python.exe" -m pip install -r requirements.txt</pre></li>
+  <li><b>Test it</b>This should print the mcp version with no error:
+<pre>"...\arcgispro-py3-mcp\python.exe" -c "import arcpy, mcp; print(mcp.__version__ if hasattr(mcp,'__version__') else 'mcp OK')"</pre></li>
+</ol>
+
+<h3>C. Place the bridge file</h3>
+<ol class="steps">
+  <li><b>Keep the server file in that folder</b>Make sure <code>arcgis_mcp_server.py</code> is inside <code>C:\MCP\arcgis-bridge</code>. Don't move it later, because Claude Desktop starts it from this exact path.</li>
+</ol>
+
+<h3>D. Register the bridge in Claude Desktop</h3>
+<ol class="steps">
+  <li><b>Open the config file</b>In Claude Desktop, open <b>Settings → Developer → Edit Config</b>. This opens <code>%APPDATA%\Claude\claude_desktop_config.json</code>. You can also paste that path into the File Explorer address bar.</li>
+  <li><b>Add the server</b>Paste this, using your own paths. Every <code>\</code> must be written as <code>\\</code>:
+<pre>{
+  "mcpServers": {
+    "arcgis-bridge": {
+      "command": "C:\\Users\\&lt;you&gt;\\AppData\\Local\\ESRI\\conda\\envs\\arcgispro-py3-mcp\\python.exe",
+      "args": ["C:\\MCP\\arcgis-bridge\\arcgis_mcp_server.py"]
+    }
+  }
+}</pre>
+  If you already have other servers, add <code>"arcgis-bridge": {...}</code> inside the existing <code>"mcpServers"</code>, separated by a comma.</li>
+  <li><b>Restart Claude Desktop fully</b>Right-click the Claude icon in the system tray → <b>Quit</b>, then open it again. Closing the window is not enough.</li>
+  <li><b>Check it's connected</b>In a new chat, open the tools / connectors menu. <code>arcgis-bridge</code> should be listed and switched on. Then ask Claude: <i>"Use arcgis-bridge to print the arcpy version."</i></li>
+</ol>
+
+<h3>E. If it doesn't connect</h3>
+<table>
+  <tr><th>Problem</th><th>Fix</th></tr>
+  <tr><td>Server not in the list</td><td>The JSON is invalid (a missing comma, or a single <code>\</code>). Check the file and restart Claude Desktop again.</td></tr>
+  <tr><td>Server shows an error</td><td>The python.exe or .py path is wrong, or the requirements were installed into a different environment. Run the test command from step B.4.</td></tr>
+  <tr><td>Calls time out</td><td>The first call imports arcpy and is slow, so try again. Close ArcGIS Pro so the <code>.aprx</code> isn't locked, and ask for smaller steps.</td></tr>
+  <tr><td>Spatial Analyst errors</td><td>Check the extension license in ArcGIS Pro. A repair of ArcGIS Pro fixes "corrupt installation" certificate errors.</td></tr>
+</table>
+
+<h2><span>7</span>Add the WMS skill to Claude</h2>
+<ol class="steps">
+  <li><b>Turn on code execution</b>In Claude's settings, make sure code execution / file creation is on. Skills need it to run their scripts.</li>
+  <li><b>Zip the skill folder</b>Right-click the <code>wms-skill</code> folder → <b>Send to → Compressed (zipped) folder</b>. Inside the zip, <code>SKILL.md</code> and the <code>scripts</code> folder must sit together in one top folder.</li>
+  <li><b>Upload it</b>In Claude's settings, open <b>Skills</b>, choose to upload a skill, and select the zip. Make sure it is switched on.</li>
+  <li><b>Use it</b>In any chat, type <code>/wms</code>, or just describe your WMS task ("compute gauge weights for my project"). Claude loads the skill on its own.</li>
+</ol>
+
+<h2><span>8</span>Optional: wms-bridge (WMS GUI automation)</h2>
+<div class="note">The wms-bridge server file is not published yet. These steps apply once it is.</div>
+<ol class="steps">
+  <li><b>Install pywinauto</b>It is already in <code>requirements.txt</code>. If you skipped that, run <code>python.exe -m pip install pywinauto</code> in the same cloned environment.</li>
+  <li><b>Register it</b>Add a second entry next to arcgis-bridge in <code>claude_desktop_config.json</code>:
+<pre>"wms-bridge": {
+  "command": "C:\\...\\arcgispro-py3-mcp\\python.exe",
+  "args": ["C:\\MCP\\wms-bridge\\wms_bridge_server.py"]
+}</pre></li>
+  <li><b>Restart Claude Desktop</b>Quit it from the tray and reopen it. Keep WMS open when you ask Claude to use it.</li>
+</ol>
+
+<div class="note"><b>Safety tips:</b> work on a copy of your project, review what Claude is about to change before you approve it, and never put passwords or API keys in the bridge files you share.</div>
+
+<footer>Built with Claude · Use at your own risk; keep a copy of your original project.</footer>
+</div>
+</body>
+</html>
